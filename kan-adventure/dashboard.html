@@ -218,7 +218,7 @@
 </style>
 <script>/* [ปลูกโดย build_repo.py] เลขรุ่นจาก game.html ที่เดียว
    ถ้าไม่มีบรรทัดนี้ ท่อส่งขึ้นเว็บกลางจะเงียบทั้งเส้นโดยไม่มีข้อความเตือน */
-var GAME_VERSION = 'V.7.99.101-IX2050-2569.106';</script>
+var GAME_VERSION = 'V.7.99.103-IX2050-2569.106';</script>
 </head>
 <body>
 <!-- [V.7.99.94 · ครูลองบน iPad 20 พ.ย. ข้อ 1] เปิดหน้านี้จากชอตคัทหน้าจอ (ไม่มีแถบเบราว์เซอร์) จะไม่มีทางย้อนกลับไปที่เกม ⇒ ปุ่มกลับแบบลิงก์ธรรมดา ไม่มีสคริปต์ ไม่แตะการเข้าสู่ระบบ -->
@@ -4841,7 +4841,7 @@ function gpBuildReport(stu,s){
       /* [V.7.99.69 · มติ ค1] ผลสัมฤทธิ์ = คำคุณภาพล้วน **ห้ามมีเลขระดับ** (เลขระดับเป็นของกรอบ CBE)
          ⚠️ ค่าที่ส่งขึ้นเว็บกลางเปลี่ยนจริง: "ระดับ 5 สามารถ" → "ดี" — แจ้ง [Code] ใน HANDOFF แล้ว
          ผลข้างเคียงที่ตั้งใจ: sig กันส่งซ้ำมี grade_label อยู่ด้วย ⇒ เด็กทุกคนถูกส่งขึ้นใหม่ 1 รอบ */
-      grade_label:(ach&&ach.lv)?achName(ach.lv):null,
+      grade_label:ach?achName(ach.lv):null,   /* [V.7.99.102 · 102-1 · P-KAN1-30 · มติครู 29 พ.ย. ป้าย "ยังไม่ถึงเกณฑ์" · ชุดป้ายที่ [Kan] ยืนยันกับ [Code] สูง→ต่ำ: ดีเยี่ยม · ดี · พอใช้ · ผ่าน · ยังไม่ถึงเกณฑ์] มีคะแนนเก็บแต่ต่ำกว่า 50% (lv 0) ⇒ achName(0) = ACH_NONE "ยังไม่ถึงเกณฑ์" (เดิมส่ง null) · ไม่มีคะแนน/คะแนน 0 (ach = null) ⇒ null ตามเดิม — ไม่มีหลักฐาน ห้ามเดา · จุดตัด 80/70/60/50 เดิม */
       progress_percent:Math.round(done/IND_ORDER.length*100),
       unit_scores:gpUnitScores(s),
       /* [V.7.99.62] ข้อความเดิมพูดตรงข้ามกับความจริงใหม่ — ต้องแก้พร้อมกัน ไม่งั้นเว็บกลางอ่านผิด */
@@ -6756,39 +6756,13 @@ function clsScoresHtml(r){
     var det='<tr id="cv2d-'+esc(s.id)+'" style="display:none;background:#f8fafc"><td colspan="'+NCOL+'" style="padding:10px 14px">'+
       '<div id="c6pick-'+esc(s.id)+'"></div>'+ /* [V.7.77] ช่องแสดงรายละเอียด "รายสมรรถนะ" เมื่อกดที่ช่องนั้น */
       '<div id="c6ov-'+esc(s.id)+'">';         /* ภาพรวมทั้ง 6 ด้าน — แสดงเมื่อคลิกทั้งแถว */
-    if(v&&v.dataStatus!=='NO_DATA'){
-      /* [V.7.77 ข้อ 2-3 ตามที่ครูสั่ง] จัดเป็น "การ์ดมีแถบสีหัวเรื่อง" แยกส่วนให้อ่านง่าย
-         และแยก A·B·C·D (หลักฐาน) กับ CTC/STM/CRT/PRB (องค์ประกอบการคิด) เป็นคนละบรรทัด */
-      var CN={CTC:'คิดอย่างมีวิจารณญาณ',STM:'คิดเชิงระบบ',CRT:'คิดสร้างสรรค์',PRB:'คิดแก้ปัญหา'};
-      var SRCF={A:20,B:30,C:25,D:25}, SRCT={A:'ข้อคิดวิเคราะห์ระหว่างด่าน',B:'ภารกิจและมินิเกม',C:'ข้อคิดวิเคราะห์ในแบบทดสอบหลังเรียน',D:'เกณฑ์ผลงานกาญจนบุรี 2050'};
-      det+='<div style="border:1px solid #047857;border-radius:9px;overflow:hidden;margin-bottom:9px">'+
-        '<div style="background:#047857;color:#fff;padding:5px 11px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
-          '<b style="font-size:13px">🧠 การคิดขั้นสูง</b>'+
-          '<span style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:1px 10px;font-weight:800;font-size:12px">รวม '+(Math.round(v.total*10)/10)+'/100 · ระดับ '+v.level+' '+esc(v.levelLabel||'')+'</span></div>'+
-        '<div style="padding:8px 11px;background:#fff">'+
-          '<div style="font-size:11px;font-weight:800;color:#475569;margin:0 0 4px">📄 หลักฐานที่ใช้คิดคะแนน (A·B·C·D)</div>'+
-          clsC6Bars(['A','B','C','D'].map(function(k){ var sv=v[k];
-            return { label:k+' · '+SRCT[k], pct:(sv==null?null:sv/SRCF[k]*100), txt:(sv==null?'–':(Math.round(sv*10)/10))+'/'+SRCF[k], warn:!(v.status&&v.status[k]) }; }))+
-          '<div style="font-size:11px;font-weight:800;color:#047857;margin:9px 0 4px;padding-top:7px;border-top:1px dashed var(--line)">🧩 องค์ประกอบย่อยของการคิดขั้นสูง (ตามกรอบ CBE)</div>'+
-          clsC6Bars(['CTC','STM','CRT','PRB'].map(function(k){ var cv=v.comp[k];
-            return { label:k+' · '+CN[k], pct:(cv==null?null:cv), txt:(cv==null?'ยังไม่มีหลักฐานจากเกม':Math.round(cv)+'%') }; }))+
-          '<div style="font-size:11.5px;color:#475569;margin-top:8px">'+
-            (v.dataStatus==='COMPLETE_STRICT'
-              ?'✅ ข้อมูลครบตามเกณฑ์ทางการ · คะแนนสมบูรณ์ '+v.strictTotal+'/100 ระดับ '+v.strictLevel+(v.strictNote?' <span style="color:#b45309">('+esc(v.strictNote)+')</span>':'')
-              :'ℹ️ คะแนนฉบับข้อมูลเท่าที่มี (Provisional)'+(v.missing.length?' · ยังขาด: '+esc(v.missing.map(function(m){ var p=m.split(':'); return p[0]+' ('+clsV2StText(p[1])+')'; }).join(' · ')):''))+
-            (t.cap>0?' · ด่านกาญ 2050 คะแนนดิบ '+t.cap+'/24':'')+
-          '</div></div></div>';
-    } else det+='<div class="muted" style="font-size:12.5px">ยังไม่มีข้อมูลการเล่นพอสรุปสมรรถนะ</div>';
+    /* [V.7.99.103 · 103-4 · คำครูในแชต [Kan] 30 พ.ย. 19:2x "รวมใน .103 (แนะนำ)" + 19:3x "ถอดทั้งการ์ด + กล่องค่าชีตเดิม (แนะนำ)" · ADR-012]
+       ถอดการ์ด "การคิดขั้นสูง" ของสูตรเก่า (รวม /100 · แท่ง A·B·C·D · แท่ง 4 ด้านของสูตรเก่า · คะแนนสมบูรณ์ · รายการที่ขาด)
+       และกล่อง "ค่าอ้างอิงจากฐานข้อมูลเดิม (Google Sheet)" — จุดที่ V.7.99.83 ถอดไม่ครบ (ใบขั้น 0 ของ [Kan] ข้อ ๗-ก)
+       การคิดขั้นสูงตามเกณฑ์ปัจจุบันยังอยู่ในรายการ 6 สมรรถนะข้างล่าง (clsCore6Detail) และกดช่องในตารางดูรายละเอียด (clsC6PartsHtml)
+       ⛔ เอนจิน hotsV2 (v) และค่าอ้างอิงจากชีต (t.legacy) ยังคำนวณ/โหลดเหมือนเดิม (ADR-012 ให้เก็บไว้เทียบย้อน) — ถอดเฉพาะการแสดงผล */
+    if(!(v&&v.dataStatus!=='NO_DATA')) det+='<div class="muted" style="font-size:12.5px">ยังไม่มีข้อมูลการเล่นพอสรุปสมรรถนะ</div>';
     det+=clsCore6Detail(t); /* [V.7.69 ข้อ 8] สมรรถนะหลัก 6 ด้านรายคน */
-    /* [เทียบข้อมูลเดิม] แถวอ้างอิงจากระบบ Google Sheet — โชว์เสมอ (สำคัญที่สุดตอนข้อมูลใหม่หาย/ย้ายไม่ครบ) */
-    if(t.legacy){ var L=t.legacy, nv=function(x){ return x==null?'–':(Math.round(Number(x)*10)/10); };
-      var hasNew=(v&&v.dataStatus!=='NO_DATA');
-      var dTot=(L.total!=null&&hasNew)?Math.round((v.total-Number(L.total))*10)/10:null;
-      det+='<div style="font-size:11.5px;color:#475569;margin-top:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-left:4px solid #94a3b8;border-radius:8px;padding:6px 10px">'+
-        '📜 <b>ค่าอ้างอิงจากฐานข้อมูลเดิม (Google Sheet)</b>: A '+nv(L.a)+' · B '+nv(L.b)+' · C '+nv(L.c)+' · D '+nv(L.d)+' · รวม <b>'+nv(L.total)+'</b> · ระดับ '+nv(L.level)+
-        (dTot!=null?(' · ต่างจากที่คิดใหม่ '+(dTot>0?'+':'')+dTot+(Math.abs(dTot)>2?' <b style="color:#b45309">← ควรตรวจ (ข้อมูลบางชีตอาจย้ายไม่ครบ)</b>':' ✓ ใกล้เคียงกัน')):
-         ' · <b style="color:#b45309">ประวัติการเล่นฝั่งใหม่ยังว่าง — รัน migrateToSupabase ให้ครบทุกเฟส (ต้องขึ้น 🎉)</b>')+
-        '</div>'; }
     /* [ข้อ 7] แก้ไขข้อมูลนักเรียนได้จากหน้าคะแนนโดยตรง — [V.7.73] ห้องของครูท่านอื่น = ดูอย่างเดียว ไม่โชว์ปุ่มจัดการ */
     det+='</div>'; /* ปิดกล่องภาพรวม */
     if(s._masked){ det+='<div class="muted" style="margin-top:8px;font-size:11.5px">🔒 ห้องของครูท่านอื่น — ดูได้อย่างเดียว แก้ไขหรือลบข้อมูลไม่ได้ และไม่แสดงชื่อ-นามสกุลจริง</div></td></tr>'; return main+det; }
