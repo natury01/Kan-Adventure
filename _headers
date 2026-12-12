@@ -8,3 +8,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+# [V.7.99.104 · 104-5 · STD-010 ข้อ 4 · เกณฑ์ [AUDIT] 1 ธ.ค. 2569 15:2x] ไฟล์รายการภาพของเกม — ห้ามเก็บแคช (อัปเกมรุ่นใหม่แล้วเว็บกลางต้องเห็นรายการภาพของรุ่นนั้นทันที)
+#    กฎนี้เพิ่มหัวเดียว · หัวความปลอดภัย 4 ตัวข้างบนครอบ path นี้อยู่แล้ว (Cloudflare รวมหัวจากทุกกฎที่ตรง) ⛔ ห้ามใส่ 4 หัวนั้นซ้ำในกฎนี้ (ค่าจะถูกต่อกันด้วยจุลภาค)
+/kan-adventure/img/manifest.json
+  Cache-Control: no-cache
