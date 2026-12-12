@@ -218,7 +218,7 @@
 </style>
 <script>/* [ปลูกโดย build_repo.py] เลขรุ่นจาก game.html ที่เดียว
    ถ้าไม่มีบรรทัดนี้ ท่อส่งขึ้นเว็บกลางจะเงียบทั้งเส้นโดยไม่มีข้อความเตือน */
-var GAME_VERSION = 'V.7.99.103-IX2050-2569.106';</script>
+var GAME_VERSION = 'V.7.99.104-IX2050-2569.106';</script>
 </head>
 <body>
 <!-- [V.7.99.94 · ครูลองบน iPad 20 พ.ย. ข้อ 1] เปิดหน้านี้จากชอตคัทหน้าจอ (ไม่มีแถบเบราว์เซอร์) จะไม่มีทางย้อนกลับไปที่เกม ⇒ ปุ่มกลับแบบลิงก์ธรรมดา ไม่มีสคริปต์ ไม่แตะการเข้าสู่ระบบ -->
@@ -292,6 +292,13 @@ var GAME_VERSION = 'V.7.99.103-IX2050-2569.106';</script>
   </header>
 
   <div class="wrap">
+    <!-- [V.7.99.104 · 104-3 · 6-ข · ใบงานขั้น 1 §๓ ข้อ 3 · เกณฑ์ [AUDIT] 1 ธ.ค. 15:2x · คำครูในแชต [Kan] "บอกว่ายังใช้ได้ครบ (แนะนำ)"]
+         ป้ายบอกว่าหน้าครูของเกมกำลังทยอยย้ายไปเว็บกลาง — รุ่นนี้ยังไม่มีอะไรย้าย จึงไม่เขียนว่า "ย้ายแล้ว"
+         อยู่ในเนื้อหน้า (ไม่ลอยทับปุ่มใด) · ตัวอักษร 14px/13px · ลิงก์เป็นทางในโดเมนเดียวกัน และขึ้นเฉพาะเมื่อหน้าเปิดจากเว็บ (ดูสคริปต์ gp1-move-link) -->
+    <div id="gp1-move-banner" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fffbeb;border:1px solid #fcd34d;border-left:5px solid #f59e0b;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.55;color:#78350f">
+      <span id="gp1-move-text" style="flex:1;min-width:220px;font-weight:600">🚚 หน้าครูของเกมกำลังทยอยย้ายไปอยู่ที่เว็บกลาง GamePlearn — ตอนนี้ยังใช้หน้านี้ได้ครบทุกอย่างเหมือนเดิม</span>
+      <a id="gp1-move-link" href="/teacher.html" target="_blank" rel="noopener" style="display:none;background:#f59e0b;color:#fff;font-weight:800;font-size:13px;text-decoration:none;border-radius:999px;padding:7px 14px;white-space:nowrap">เปิดหน้าครูที่เว็บกลาง ↗</a>
+    </div>
     <!-- แถบแจ้งโหมดอ่านอย่างเดียว (แสดงเมื่อเข้าดูโดยไม่ล็อกอิน) -->
     <div class="ro-banner">
       <span style="font-size:20px">👁️</span>
@@ -2748,6 +2755,12 @@ function clsClaimByKey(){
    สาเหตุ: ตอนเริ่มใช้งานแบบไม่สมัคร ระบบสร้างบัญชีชั่วคราวให้ 1 บัญชี ห้องผูกกับบัญชีนั้น พอเข้าด้วย Google จะเป็นคนละบัญชี
    ทางแก้: ย้ายห้องทั้งหมดมาที่บัญชี Google ให้อัตโนมัติ (ยืนยันด้วยโค้ดกู้คืนที่เก็บไว้ในเครื่องนี้ตั้งแต่วันแรก)
    ทำเงียบ ๆ ครั้งเดียว ถ้าย้ายไม่ได้ก็ไม่กระทบอะไร (ห้องเดิมยังอยู่ในบัญชีเดิมครบ) */
+/* [V.7.99.104 · 104-1 · M1 M2 · `P-KAN1-31` · เกณฑ์ ห-3 ของ [AUDIT] 1 ธ.ค.] หน้าครูขอเฉพาะคอลัมน์ที่หน้าใช้จริง (เดิมขอทุกคอลัมน์)
+   และขอเฉพาะห้องของบัญชีที่เข้าสู่ระบบ (teacher_id=eq.<uid>) — เดิมไม่กรอง ⇒ บัญชีผู้ดูแลได้ทุกห้องตามกฎรายแถวของฐาน
+   แล้วคิดคะแนน/ส่งใบรายงานแทนห้องที่ไม่ใช่ของตัวเอง · ผู้ดูแลยังเห็นทุกห้องได้ทางปุ่ม 🏫 ห้องเรียนทั้งหมดในระบบ (rpc_admin_list_rooms) ตามเดิม
+   ⛔ ไม่ดึง claim_token · claim_expires_at · role เข้าเบราว์เซอร์ · recovery_code คงไว้เพราะหน้าต่างกุญแจย้ายห้องอ่านค่านี้ */
+var CLS_ROOM_COLS='id,name,grade,school_id,join_key,is_active,academic_year,listed';
+var CLS_TEACHER_COLS='email,display_name,is_anonymous,recovery_code';
 function clsAutoClaim(){
   var prev='', rec='';
   try{ prev=localStorage.getItem('cls_prev_uid')||''; rec=localStorage.getItem('cls_recovery')||''; }catch(e){}
@@ -2760,8 +2773,8 @@ function clsAutoClaim(){
       if(n>0){
         toast('ย้ายห้องเรียนเดิม '+n+' ห้อง มาที่บัญชี Google ของครูแล้ว ✅');
         return Promise.all([
-          sbFetch('/rest/v1/teachers?id=eq.'+cls.sess.user_id+'&select=*'),
-          sbFetch('/rest/v1/classrooms?select=*&order=created_at.desc')
+          sbFetch('/rest/v1/teachers?id=eq.'+cls.sess.user_id+'&select='+CLS_TEACHER_COLS),   /* [V.7.99.104 · M2] */
+          sbFetch('/rest/v1/classrooms?select='+CLS_ROOM_COLS+'&teacher_id=eq.'+cls.sess.user_id+'&order=created_at.desc')   /* [V.7.99.104 · M1 M2] หลังย้ายห้องมาบัญชี Google */
         ]).then(function(r2){ cls.teacher=(r2[0]&&r2[0][0])||cls.teacher; cls.rooms=r2[1]||[]; return clsLoadCounts(); });
       }
     })
@@ -2775,9 +2788,9 @@ function clsAutoClaim(){
    ครูทั่วไปที่ล็อกอิน = จัดการเฉพาะห้องเรียนของตัวเอง (สร้างห้อง รายชื่อ คะแนน ตรวจงานเขียน ส่งออก CSV)
    ผู้ดูแลกำหนดด้วยอีเมลในตาราง app_admins (ไฟล์ SQL v767 ตั้งอีเมลเจ้าของโครงการไว้ให้แล้ว) */
 function clsLoadAdmin(){
-  return sbFetch('/rest/v1/rpc/rpc_claim_admin',{method:'POST',body:'{}'})
-    .catch(function(){ return null; })
-    .then(function(){ return sbFetch('/rest/v1/rpc/rpc_admin_status',{method:'POST',body:'{}'}); })
+  /* [V.7.99.104 · 104-1 · M3 · `P-KAN1-31`] เดิมทุกครั้งที่เปิดหน้าเรียกคำสั่ง "ขอเป็นผู้ดูแล" ของฐานก่อน (ตารางผู้ดูแลว่าง = คนแรกที่เปิดหน้าได้เป็นผู้ดูแล)
+     การเปิดหน้าต้องไม่เขียนฐาน ⇒ เหลือแค่ถามสถานะ (อ่านอย่างเดียว) · ฐานรู้จักผู้ดูแลจากอีเมลที่ลงทะเบียนไว้อยู่แล้ว (_is_app_admin) */
+  return sbFetch('/rest/v1/rpc/rpc_admin_status',{method:'POST',body:'{}'})
     .then(function(r){ var row=(r&&r[0])||r||{}; cls.isAdmin=!!(row.is_admin); cls.adminCount=Number(row.admin_count)||0; cls.myEmail=row.my_email||''; })
     .catch(function(){ cls.isAdmin=false; }); /* ยังไม่รัน SQL v767 → ถือว่าไม่ใช่ผู้ดูแล (ปุ่มจัดการส่วนกลางจะไม่โผล่) */
 }
@@ -3144,23 +3157,16 @@ function clsSetAdmin(email,add){
     .catch(function(e){ if(st) st.textContent='❌ '+GP1_ERR.say(e); });
 }
 function clsAfterAuth(){
-  /* [V.7.72 ข้อ 7] ดึงรายชื่อโรงเรียน/ชั้นไว้ทำตัวเลือกในกล่องกรอง (เงียบ ๆ ไม่กั้นการเปิดหน้า) */
-  try{ if(!cls.pubSchools) setTimeout(function(){
-    sbFetch('/rest/v1/rpc/rpc_scores_public',{method:'POST',body:JSON.stringify({p_scope:'all',p_value:null})})
-      .then(function(rows){ var sS={}, gS={};
-        (rows||[]).forEach(function(r){ if(r.school_name) sS[r.school_name]=1; if(r.grade) gS[r.grade]=1; });
-        cls.pubSchools=Object.keys(sS).sort(); cls.pubGrades=Object.keys(gS).sort();
-        if(cls.pubSchools.length) clsRender();
-      }).catch(function(){ cls.pubSchools=[]; cls.pubGrades=[]; });
-    /* [V.7.73] รายชื่อห้องของทุกโรงเรียน ไว้ให้เลือกดูรายห้อง */
-    sbFetch('/rest/v1/rpc/rpc_rooms_public',{method:'POST',body:'{}'})
-      .then(function(rows){ cls.pubRooms=rows||[]; if(cls.pubRooms.length) clsRender(); })
-      .catch(function(){ cls.pubRooms=[]; });
-  }, 600); }catch(e){}
+  /* [V.7.99.104 · 104-1 · M5] นับรอบโหลดรายการห้อง/รายชื่อที่กำลังวิ่ง — หน้านี้บูตซ้อนกันได้ 2 รอบ (มีมาก่อนรุ่นนี้) และแต่ละรอบล้างรายชื่อนักเรียนก่อนโหลดใหม่
+     ช่วงนั้นห้องจะดูเหมือนไม่มีนักเรียน ⇒ ตัวรับคำสั่งจากเว็บกลาง (gp2-refresh) รอจนไม่มีรอบค้างก่อนนับนักเรียน/คิดคะแนน */
+  var gp1L=1; cls._gp1Loading=(cls._gp1Loading||0)+1;
+  function gp1Done(){ if(gp1L){ gp1L=0; cls._gp1Loading=Math.max(0,(cls._gp1Loading||1)-1); } }
+  /* [V.7.99.104 · 104-3 · 6-ข · เกณฑ์ ห-6] ถอดการโหลดรายชื่อโรงเรียน/ชั้น/ห้องของครูท่านอื่นตอนเปิดหน้า (เดิมเรียกคำสั่งคะแนนรายคนของทุกโรงเรียน
+     และรายการห้องของทุกโรงเรียน) — โหมดดูห้องครูท่านอื่นแบบรายคนถอดแล้ว เหลือตารางตัวเลขรวมรายห้อง (🌏 ทุกโรงเรียน) */
   return Promise.all([
-    sbFetch('/rest/v1/teachers?id=eq.'+cls.sess.user_id+'&select=*'),
+    sbFetch('/rest/v1/teachers?id=eq.'+cls.sess.user_id+'&select='+CLS_TEACHER_COLS),   /* [V.7.99.104 · M2] */
     sbFetch('/rest/v1/schools?select=id,name&order=name'),
-    sbFetch('/rest/v1/classrooms?select=*&order=created_at.desc')
+    sbFetch('/rest/v1/classrooms?select='+CLS_ROOM_COLS+'&teacher_id=eq.'+cls.sess.user_id+'&order=created_at.desc')   /* [V.7.99.104 · M1 M2] เฉพาะห้องของบัญชีนี้ */
   ]).then(function(r){
     cls.teacher=(r[0]&&r[0][0])||null;
     cls.schools=r[1]||[];
@@ -3181,8 +3187,15 @@ function clsAfterAuth(){
     return clsLoadCounts();
   }).then(function(){ return clsLoadAdmin(); })
   .then(function(){ return clsAutoClaim(); })
-  .then(function(){ clsRender(); clsLoadStats(); try{ updateAuthBtn(); }catch(e){} })
-  .catch(function(e){
+  .then(function(){ gp1Done(); cls._gp1Booted=true;   /* [V.7.99.104 · 104-1 · M5] รายการห้อง + รายชื่อนักเรียนโหลดครบแล้ว — ตัวรับคำสั่งจากเว็บกลางรอธงนี้ */
+    clsRender();
+    /* [V.7.99.104 · 104-1 · M5 · เกณฑ์ ห-3 "หน้าเกมที่เว็บกลางเปิดเอง ไม่เขียนอะไรนอกห้องที่ขอ" (ADR-018 ข้อ 9) · มติครู ⑤ "เฉพาะห้องที่ขอ"]
+       หน้านี้ถูกเปิดในกรอบของหน้าอื่น = กรอบซ่อนของเว็บกลาง (ปุ่ม/ซิงก์ "อัปเดตผลจากเกม") ⇒ ไม่คิด/ไม่ส่งทั้งชุดตอนเปิด รอคำสั่ง gp2-refresh แล้วคิดเฉพาะห้องที่ขอ
+       เปิดเป็นหน้าปกติ (แท็บของครู — ตัวเกมเปิดหน้าครูเป็นแท็บใหม่เสมอ ไม่ใส่กรอบ) = คิดทั้งชุดเหมือนเดิมทุกประการ */
+    var gp1Framed=false; try{ gp1Framed=(window.self!==window.top); }catch(e){ gp1Framed=true; }
+    if(!gp1Framed) clsLoadStats();
+    try{ updateAuthBtn(); }catch(e){} })
+  .catch(function(e){ gp1Done();   /* [V.7.99.104 · 104-1 · M5] โหลดไม่สำเร็จก็ถือว่ารอบนี้จบ (ธงบูตเสร็จไม่ถูกตั้ง) */
     clsStatus(clsErrBox('โหลดข้อมูลห้องเรียนไม่สำเร็จ: '+GP1_ERR.say(e))+'<div class="card"><button class="btn-primary" onclick="clsInit()" style="background:#1d4ed8">ลองใหม่</button></div>');
   });
 }
@@ -4430,7 +4443,9 @@ function clsIsP2Survey(r){
         var start=function(){
           /* "ยังบูตไม่เสร็จ" ไม่ใช่ "ไม่มีเซสชันครู" — iframe เพิ่งเปิด
              กว่า cls.rooms จะมาใช้เวลาไม่แน่นอน จึงรอได้ถึง 12 วิ ก่อนตัดสิน */
-          if(!window.cls||!cls.rooms||!cls.rooms.length){
+          /* [V.7.99.104 · 104-1 · M5] รอให้รายชื่อนักเรียนโหลดเสร็จด้วย (cls._gp1Booted) และไม่มีรอบโหลดค้าง (cls._gp1Loading) — เดิมรอแค่รายการห้อง
+             คำสั่งที่มาถึงก่อนรายชื่อมา (หรือระหว่างรอบโหลดที่ซ้อนกันล้างรายชื่อ) จะนับนักเรียนของห้องได้ 0 แล้วตอบ no-students ทั้งที่ห้องมีนักเรียน */
+          if(!window.cls||!cls.rooms||!cls.rooms.length||!cls._gp1Booted||cls._gp1Loading>0){
             if(Date.now()-t0>12000) return done(false,'no-session');
             return setTimeout(start,500);
           }
@@ -4441,7 +4456,8 @@ function clsIsP2Survey(r){
           /* ทำได้แค่สิ่งที่ครูกดเองได้อยู่แล้ว = คิดคะแนนใหม่ทั้งชุด
              ท่อส่งทั้งสาม (ใบรายงานผล · ผังมาตรฐาน · สไลด์ภาพ) อยู่ท้าย clsLoadStats
              จึงวิ่งตามมาเองโดยไม่ต้องเรียกแยก */
-          try{ clsLoadStats(); }catch(e){ return done(false,'error'); }
+          /* [V.7.99.104 · 104-1 · M5 · `P-KAN1-31` · เกณฑ์ ห-3] คิดและส่งเฉพาะนักเรียนของห้องที่ถูกขอ (เดิมคิดใหม่ทั้งชุดนักเรียนของบัญชี) */
+          try{ clsLoadStats(rid); }catch(e){ return done(false,'error'); }
           /* ตอบว่าสำเร็จจาก "งานเสร็จจริง" ไม่ใช่จากนาฬิกา:
              __gp1Published ขยับ = clsLoadStats วิ่งถึงท่อส่งแล้ว
              gpSendReports._busy = false = คิวยิงใบรายงานผลระบายหมดแล้ว */
@@ -4466,13 +4482,24 @@ function clsIsP2Survey(r){
     });
   }catch(e){}
 })();
-function clsLoadStats(){
+function clsLoadStats(onlyRoom){
+  /* [V.7.99.104 · 104-1 · M5 · `P-KAN1-31` · เกณฑ์ ห-3] onlyRoom = รหัสห้อง (มาจากคำสั่ง gp2-refresh ของเว็บกลางเท่านั้น) ⇒ ดึงผลการเล่นและคิด
+     เฉพาะนักเรียนของห้องนั้น + เพื่อนร่วมบัญชีกลุ่มเดิม (group_ref เดียวกัน) ที่ต้องใช้คิดสถิติร่วมของกลุ่ม — สูตรและลำดับการคิดไม่เปลี่ยน
+     ไม่ส่ง onlyRoom (หน้าครูปกติ · หลังครูบันทึก) = คิดทั้งชุดนักเรียนของบัญชีเหมือนเดิมทุกประการ */
   cls.stats=cls.stats||{}; cls.statsReady=false;
-  var ids=(cls.students||[]).map(function(s){return s.id;});
+  var scope=cls.students||[];
+  if(onlyRoom){
+    var grs={};
+    scope.forEach(function(s){ if(s.classroom_id===onlyRoom&&s.group_ref) grs[s.group_ref]=1; });
+    scope=scope.filter(function(s){ return s.classroom_id===onlyRoom||(!!s.group_ref&&grs[s.group_ref]===1); });
+  }
+  var ids=scope.map(function(s){return s.id;});
   if(!ids.length){ cls.statsReady=true; clsRender(); return; }
   var chunks=[]; for(var i=0;i<ids.length;i+=150) chunks.push(ids.slice(i,i+150));
   var stats={};
-  cls.kruFinal={}; /* [V.7.99.1 ข้อ 6] ระดับที่ครูกดตัดสิน — student_id → {comp:{SM:5,...}, note:{}, at} */
+  var kf0=cls.kruFinal||{}, inScope={}; ids.forEach(function(id){ inScope[id]=1; });   /* [V.7.99.104 · M5] */
+  cls.kruFinal={}; if(onlyRoom){ Object.keys(kf0).forEach(function(id){ if(!inScope[id]) cls.kruFinal[id]=kf0[id]; }); }   /* [V.7.99.104 · M5] คิดเฉพาะห้อง = ค่าของห้องอื่นที่โหลดไว้แล้วไม่หาย */
+  /* [V.7.99.1 ข้อ 6] ระดับที่ครูกดตัดสิน — student_id → {comp:{SM:5,...}, note:{}, at} */
   function S(id){ return stats[id]||(stats[id]={pb:{},boss:0,bossN:0,cap:0,plays:0,last:0,ev:{q:[],p:[],c:[],k:[],b:[],pr:[],kru:[]}}); }
   /* [เฟส 3d] ดึงข้อมูลละเอียดพอคิดสูตร Dashboard V.2 (A/B/C/D) ได้ครบ — แยก 2 คำขอ: คำถามรายข้อ (แถวเยอะ ฟิลด์น้อย) กับที่เหลือ (แถวน้อย ฟิลด์เยอะ) */
   var SEL_Q='student_id,stage_id,question_id,correct,credit,created_at,att:raw->>attemptNo,sess:raw->>sessionId,cw:raw->>creditWeight,asb:raw->>assistedBy';
@@ -4646,10 +4673,13 @@ function clsLoadStats(){
         if(mx-mn>=20){ grp.forEach(function(st3){ if(stats[st3.id]) stats[st3.id].gmismatch=Math.round(mx-mn); }); }
       }
     });
+    /* [V.7.99.104 · 104-1 · M5] คิดเฉพาะห้องที่ถูกขอ ⇒ รวมผลใหม่เข้ากับผลของนักเรียนนอกขอบเขตที่คิดไว้ก่อนแล้ว (ตารางของห้องอื่นบนจอไม่หาย) */
+    if(onlyRoom){ var merged={}; Object.keys(cls.stats||{}).forEach(function(id){ if(!inScope[id]) merged[id]=cls.stats[id]; });
+      Object.keys(stats).forEach(function(id){ merged[id]=stats[id]; }); stats=merged; }
     cls.stats=stats; cls.statsReady=true; clsRender();
     /* [V.7.99.12 · เอกสาร 44] ส่ง "ใบรายงานผล" ให้ Dashboard กลาง — เฉพาะจุดนี้จุดเดียว
        (อีกสองจุดที่คำนวณสถิติเหมือนกันคือ "ดูห้องครูท่านอื่น" แบบอ่านอย่างเดียว ห้ามส่งเด็ดขาด) */
-    try{ gpSendReports(); }catch(e){}
+    try{ gpSendReports(onlyRoom); }catch(e){}   /* [V.7.99.104 · 104-1 · M5] คำสั่งจากเว็บกลาง = ส่งเฉพาะนักเรียนของห้องที่ถูกขอ */
     /* [V.7.99.26 · เอกสาร 54] ส่งผังตัวชี้วัด/สมรรถนะขึ้นทะเบียนกลาง — จุดนี้จุดเดียวเช่นกัน
        (ผังไม่เปลี่ยน = ไม่ยิงซ้ำ · ด่านกันทั้งหมดอยู่ในตัวฟังก์ชัน) */
     try{ gpStdPublish(); }catch(e){}
@@ -4858,11 +4888,12 @@ function gpBuildReport(stu,s){
     p_competencies:comps
   };
 }
-function gpSendReports(){
+function gpSendReports(onlyRoom){
   /* ส่งเฉพาะ "ห้องของครูคนนี้เอง" — โหมดดูห้องครูท่านอื่นเป็นข้อมูลปิดชื่อและอ่านอย่างเดียว */
   try{ if(clsIsPublicScope()||clsIsPublicRoom()||cls.roRoom||cls.pubSel&&clsPubActive()) return; }catch(e){ return; }
   if(!gpVersion()) return;
   var list=(cls.students||[]).filter(function(stu){
+    if(onlyRoom&&stu.classroom_id!==onlyRoom) return false;   /* [V.7.99.104 · 104-1 · M5 · เกณฑ์ ห-3] คำสั่งจากเว็บกลาง = เฉพาะนักเรียนของห้องที่ถูกขอ */
     var s=cls.stats&&cls.stats[stu.id];
     return !!(s&&((s.plays>0)||(s.collected>0)));
   });
@@ -5095,6 +5126,41 @@ function gpWarnRender(){
       'padding:10px 12px;margin:0 0 10px;font-size:12.5px;line-height:1.6;color:#92400e">'+GP_WARNS[k]+'</div>'; })
     .join('');
 }
+/* [V.7.99.104 · 104-1 · M4 · `P-KAN1-31` · เกณฑ์ ห-3 ของ [AUDIT] 1 ธ.ค.] ผังตัวชี้วัดและรายการภาพ "ส่งเมื่อเปลี่ยนเท่านั้น"
+   เดิมตัวกันส่งซ้ำอยู่ในหน่วยความจำ ⇒ เปิดหน้าใหม่ = ส่งใหม่ทุกครั้ง (ทะเบียนกลางเพิ่มแถวบันทึกทุกครั้งที่เปิดหน้า)
+   ตอนนี้จำ "ลายเซ็น" ของครั้งที่ส่งสำเร็จไว้ในเครื่อง (localStorage) แยกตามบัญชี + รหัสเกม — ลายเซ็นคิดจากเลขรุ่น + เนื้อที่ส่ง
+   ⇒ เลขรุ่นเปลี่ยน หรือผู้ดูแลแก้ผัง = ลายเซ็นเปลี่ยน = ส่งใหม่ 1 ครั้ง · เปิดหน้าซ้ำ = ไม่มีคำขอส่ง
+   เก็บผลตอบรับของครั้งนั้นไว้ด้วย เพื่อให้หมายเหตุเดิม (เช่น "คำอธิบายใช้ข้อความของผู้ดูแลเว็บกลาง") ยังแสดงทุกครั้งที่เปิดหน้าโดยไม่ต้องส่งใหม่
+   จำเฉพาะครั้งที่ทะเบียนกลาง "รับไว้ครบ" — ถ้ารับไม่ครบ (มีรายการตกหล่น) ไม่จำ ⇒ เปิดหน้าครั้งหน้าส่งใหม่เหมือนเดิม
+   เพื่อให้คำเตือน "ขึ้นทะเบียนไม่ครบ" หายเองเมื่อฝั่งเว็บกลางแก้แล้ว (ถ้าจำไว้ คำเตือนจะค้างจนกว่าเกมออกรุ่นใหม่)
+   อ่าน/เขียนที่เก็บไม่ได้ (เช่น โหมดส่วนตัว) = ทำงานแบบเดิม (ส่งทุกครั้งที่เปิด) — ไม่มีอะไรหาย */
+var GP_SIG_KEY='gp1_pub_sig_v1';
+function gpSigKey(s){
+  var a=2166136261, b=5381, i, c;
+  for(i=0;i<s.length;i++){ c=s.charCodeAt(i); a=Math.imul(a^c,16777619)>>>0; b=(Math.imul(b,33)^c)>>>0; }
+  return s.length+'.'+a.toString(16)+'.'+b.toString(16);
+}
+function gpSigLoad(kind,sig){
+  try{
+    var uid=(cls.sess&&cls.sess.user_id)||''; if(!uid) return null;
+    var all=JSON.parse(localStorage.getItem(GP_SIG_KEY)||'{}')||{}, it=all[kind];
+    if(!it||it.u!==uid||it.g!==GAME_CODE||it.k!==gpSigKey(sig)) return null;
+    return { r:(it.r===undefined?null:it.r) };
+  }catch(e){ return null; }
+}
+function gpSigSave(kind,sig,r,n){
+  try{
+    var uid=(cls.sess&&cls.sess.user_id)||''; if(!uid) return;
+    /* รับไม่ครบ = ไม่จำ — เงื่อนไขเดียวกับที่ตัวแสดงคำเตือนของสองท่อใช้ (accepted ไม่เท่า sent · ฐานไม่บอก sent = ใช้จำนวนที่ส่ง) */
+    var acc=(r&&r.accepted!=null)?Number(r.accepted):null, sent=(r&&r.sent!=null)?Number(r.sent):n;
+    if(acc!=null&&acc!==sent) return;
+    var rs=JSON.stringify(r===undefined?null:r);
+    if(rs.length>20000) return;                    /* ผลตอบรับใหญ่ผิดปกติ = ไม่จำ (รอบหน้าส่งใหม่ตามเดิม) */
+    var all={}; try{ all=JSON.parse(localStorage.getItem(GP_SIG_KEY)||'{}')||{}; }catch(e2){ all={}; }
+    all[kind]={ u:uid, g:GAME_CODE, k:gpSigKey(sig), r:JSON.parse(rs), t:Date.now() };
+    localStorage.setItem(GP_SIG_KEY,JSON.stringify(all));
+  }catch(e){}
+}
 function gpStdWarn(html){ GP_WARNS.std=html||''; gpWarnRender(); }
 function gpRepWarn(html){ GP_WARNS.rep=html||''; gpWarnRender(); }
 function gpMediaWarn(html){ GP_WARNS.media=html||''; gpWarnRender(); }
@@ -5121,8 +5187,13 @@ function gpStdPublish(){
     if(items.length>200){ console.warn('[ผังมาตรฐาน] '+items.length+' รายการ เกินเพดาน 200 ต่อครั้ง — ไม่ส่ง'); return; }
     var sig=JSON.stringify([ver,items]);
     if(GP_STD_SENT===sig) return;                  /* ผังไม่เปลี่ยนจากครั้งก่อน = ไม่ต้องยิงซ้ำ */
-    sbFetch('/rest/v1/rpc/rpc_publish_standards',{method:'POST',
+    /* [V.7.99.104 · 104-1 · M4] ลายเซ็นนี้เคยส่งและทะเบียนกลางรับไว้ครบแล้วจากเครื่องนี้ด้วยบัญชีนี้ = ไม่ส่งซ้ำ ใช้ผลตอบรับที่จำไว้แสดงหมายเหตุเดิม */
+    var keptS=gpSigLoad('std',sig);
+    if(!keptS){ if(gpStdPublish._going===sig) return; gpStdPublish._going=sig; }   /* _going = กำลังส่งอยู่: รอบที่ซ้อนกัน (หน้าบูตซ้อน) ไม่ส่งซ้ำระหว่างที่คำขอแรกยังไม่ตอบ · ตอบแล้วล้างธง (ตัวกันซ้ำในหน่วยความจำเดิมรับช่วงต่อ) */
+    (keptS ? Promise.resolve(keptS.r)
+           : sbFetch('/rest/v1/rpc/rpc_publish_standards',{method:'POST',
       body:JSON.stringify({p_game_code:GAME_CODE,p_game_version:ver,p_items:items})})
+               .then(function(r0){ GP_STD_SENT=sig; gpStdPublish._going=''; gpSigSave('std',sig,r0,items.length); return r0; }, function(e0){ gpStdPublish._going=''; throw e0; }))
       .then(function(r){
         GP_STD_SENT=sig;
         var acc=(r&&r.accepted!=null)?Number(r.accepted):null;
@@ -5252,7 +5323,12 @@ function gpPublishMedia(){
   var sig=JSON.stringify([ver,items]);
   if(GP_MEDIA_SENT===sig) return;                  /* รายการไม่เปลี่ยน = ไม่ยิงซ้ำ */
   /* ด่าน 6 — ภาพแรกต้องเปิดได้จริงก่อน ถึงจะยอมประกาศทั้งชุด */
+  /* [V.7.99.104 · 104-1 · M4] ลายเซ็นนี้เคยส่งและเว็บกลางรับไว้ครบแล้ว = ไม่ส่งซ้ำ — แต่ยังลองเปิดภาพใบแรกทุกครั้งเหมือนเดิม
+     (โฟลเดอร์ภาพหายจากเว็บของเกมเมื่อไร ครูยังเห็นคำเตือนเดิมทันที) */
+  var keptM=gpSigLoad('media',sig);
+  if(!keptM){ if(gpPublishMedia._going===sig) return; gpPublishMedia._going=sig; }   /* รอบที่ซ้อนกันไม่ส่งซ้ำระหว่างที่รอบแรกยังไม่จบ */
   gpProbeImage(items[0].url).then(function(ok){
+    if(!ok) gpPublishMedia._going='';   /* เปิดภาพไม่ได้ = ยังไม่ได้ส่ง รอบหน้าลองใหม่ได้ */
     if(!ok){
       gpMediaWarn('⚠️ <b>ยังไม่ได้อัปโหลดโฟลเดอร์ภาพ <code>'+esc(GP_MEDIA_DIR)+'</code></b> ขึ้นเว็บของเกม '+
         'ระบบจึงยังไม่ส่งรายการภาพให้เว็บกลาง (การ์ดเกมจะใช้ภาพปกเดิมไปก่อน)<br>'+
@@ -5260,8 +5336,10 @@ function gpPublishMedia(){
         '<code>index.html</code> แล้วเปิดหน้านี้ใหม่อีกครั้ง');
       return;
     }
-    sbFetch('/rest/v1/rpc/rpc_publish_media',{method:'POST',
+    (keptM ? Promise.resolve(keptM.r)
+           : sbFetch('/rest/v1/rpc/rpc_publish_media',{method:'POST',
       body:JSON.stringify({p_game_code:GAME_CODE,p_game_version:ver,p_items:items})})
+               .then(function(r0){ GP_MEDIA_SENT=sig; gpPublishMedia._going=''; gpSigSave('media',sig,r0,items.length); return r0; }, function(e0){ gpPublishMedia._going=''; throw e0; }))
       .then(function(r){
         GP_MEDIA_SENT=sig;
         var acc=(r&&r.accepted!=null)?Number(r.accepted):null;
@@ -5293,15 +5371,11 @@ function clsPartnersOf(s,t){
   return [];
 }
 function clsSumFilter(v){
+  /* [V.7.99.104 · 104-3 · 6-ข · เกณฑ์ ห-6] ตัวเลือกเหลือ: ห้องของฉัน (ทุกห้อง/รายห้อง) + 🌏 ทุกโรงเรียน (ตารางตัวเลขรวมรายห้อง)
+     ถอดการสลับไปดูห้องของครูท่านอื่นแบบรายคน (ตารางคะแนนปิดชื่อ · ตัวกรอง 🔎 · ห้องเดียวของครูท่านอื่น) */
   cls.sumFilter=v||'';
-  /* [V.7.77] เลือกห้องของตัวเอง = ออกจากโหมดดูห้องครูท่านอื่น */
-  if(cls.pubSel){ cls.pubSel={school:'',grade:'',room:'',year:''}; cls.roRooms=null; }
-  if(clsIsPublicRoom()){ clsLoadPublicRoom(); return; }
-  /* กลับมาห้องของตัวเอง → คืนข้อมูลจริงที่เก็บไว้ */
-  if(cls.roBackup){ cls.students=cls.roBackup.students; cls.stats=cls.roBackup.stats; cls.counts=cls.roBackup.counts; cls.roBackup=null; cls.roRoom=null; }
   clsRender();
   if(cls.sumFilter==='__all__') clsLoadAllSchools();
-  if(clsIsPublicScope()) clsLoadPublicScores();
 }
 /* [V.7.72 ข้อ 7] ขอบเขตที่ "ไม่ใช่ห้องของฉัน" — ดูอย่างเดียวและปิดชื่อจริง */
 function clsIsPublicScope(){
@@ -5316,282 +5390,13 @@ function clsIsPublicRoom(){ return String(cls.sumFilter||'').indexOf('__room__')
    แล้วแสดงผลครบเหมือนดูห้องตัวเองทุกประการ (ผลสัมฤทธิ์ · สมรรถนะ 6 ด้าน · สรุปรวม)
    ต่างกันแค่ไม่แสดงชื่อ-นามสกุลจริง (ใช้ชื่อในเกมแทน) และแก้ไขไม่ได้ ===== */
 function clsPubSel(){ return (cls.pubSel = cls.pubSel || { school:'', grade:'', room:'', year:'' }); }
-function clsPubOthers(){ return (cls.pubRooms||[]).filter(function(r){ return !r.is_mine; }); }
-/* ห้องที่ตรงกับตัวกรองปัจจุบัน (ช่องที่เว้นว่าง = ไม่กรองด้วยช่องนั้น) */
-function clsPubMatch(ignore){
-  var f=clsPubSel();
-  return clsPubOthers().filter(function(r){
-    if(ignore!=='school' && f.school && r.school_name!==f.school) return false;
-    if(ignore!=='grade'  && f.grade  && String(r.grade||'')!==f.grade) return false;
-    if(ignore!=='year'   && f.year   && String(r.academic_year||'')!==f.year) return false;
-    if(ignore!=='room'   && f.room   && r.room_id!==f.room) return false;
-    return true;
-  });
-}
+/* [V.7.99.104 · 104-3 · 6-ข] ถอด clsPubOthers · clsPubMatch (รายการห้องของครูท่านอื่นที่ตรงตัวกรอง) */
 function clsPubActive(){ var f=clsPubSel(); return !!(f.school||f.grade||f.room||f.year); }
-function clsPubSetField(k,v){
-  var f=clsPubSel(); f[k]=v||'';
-  if(k!=='room'){ /* เปลี่ยนตัวกรองอื่น → ถ้าห้องที่เลือกไว้ไม่อยู่ในผลลัพธ์แล้ว ให้ล้างทิ้ง */
-    var ok=clsPubMatch('room').some(function(r){ return r.room_id===f.room; });
-    if(!ok) f.room='';
-  }
-  cls.sumFilter=''; /* ออกจากโหมดกรองห้องของตัวเอง */
-  if(cls.roBackup && !clsPubActive()){ cls.students=cls.roBackup.students; cls.stats=cls.roBackup.stats; cls.counts=cls.roBackup.counts; cls.roBackup=null; cls.roRooms=null; clsRender(); return; }
-  clsLoadPublicRooms();
-}
-function clsPubClear(){ cls.pubSel={school:'',grade:'',room:'',year:''}; clsPubSetField('school',''); }
-function clsPubSelectHtml(k,label,items,cur,icon){
-  return '<label style="font-size:11.5px;font-weight:700;color:#475569">'+icon+' '+esc(label)+
-    '<select class="cls-in" style="display:block;margin-top:2px;padding:4px 8px;font-size:12px;min-width:150px;max-width:230px" onchange="clsPubSetField(\''+k+'\',this.value)">'+
-      '<option value=""'+(cur?'':' selected')+'>— ทั้งหมด —</option>'+
-      items.map(function(it){ var v=(it&&it.v!=null)?it.v:it, t=(it&&it.t!=null)?it.t:it;
-        return '<option value="'+esc(v)+'"'+(String(cur)===String(v)?' selected':'')+'>'+esc(t)+'</option>'; }).join('')+
-    '</select></label>';
-}
-function clsPubFilterHtml(){
-  var f=clsPubSel(), rooms=clsPubOthers();
-  if(!rooms.length) return '';
-  var uniq=function(arr){ var m={}; arr.forEach(function(x){ if(x!=null&&x!=='') m[x]=1; }); return Object.keys(m).sort(); };
-  var schools=uniq(clsPubMatch('school').map(function(r){ return r.school_name; }));
-  var grades =uniq(clsPubMatch('grade').map(function(r){ return r.grade; }));
-  var years  =uniq(clsPubMatch('year').map(function(r){ return r.academic_year; }));
-  var roomOpts=clsPubMatch('room').map(function(r){ return { v:r.room_id, t:r.room_name+' · '+r.school_name+' ('+(r.students||0)+' คน)' }; })
-    .sort(function(a,b){ return a.t.localeCompare(b.t,'th'); });
-  var m=clsPubMatch();
-  return '<div style="margin-top:9px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 12px">'+
-    '<div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:5px">🔎 ดูผลของห้องเรียนอื่น <span class="muted" style="font-weight:500">(ดูอย่างเดียว · ไม่แสดงชื่อ-นามสกุลจริง)</span></div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'+
-      clsPubSelectHtml('school','โรงเรียน',schools,f.school,'🏫')+
-      clsPubSelectHtml('grade','ระดับชั้น',grades,f.grade,'📚')+
-      clsPubSelectHtml('room','ห้องที่',roomOpts,f.room,'🚪')+
-      clsPubSelectHtml('year','ปีการศึกษา',years,f.year,'📅')+
-      (clsPubActive()?'<button class="btn-ghost" style="padding:5px 12px;font-size:12px" onclick="clsPubClear()">ล้างตัวกรอง</button>':'')+
-    '</div>'+
-    (clsPubActive()?('<div class="muted" style="font-size:11.5px;margin-top:5px">ตรงกับตัวกรอง <b>'+m.length+'</b> ห้อง · นักเรียนรวม <b>'+m.reduce(function(a,r){ return a+(r.students||0); },0)+'</b> คน</div>'):'')+
-  '</div>';
-}
-/* โหลดหลายห้องพร้อมกันแล้วรวมเป็นชุดข้อมูลเดียว — ใช้ท่อคำนวณเดิมทั้งหมด (CV2 + CORE6ENG) */
-function clsLoadPublicRooms(force){
-  /* [V.7.77] ไม่ได้เลือกตัวกรองอะไรเลย = ไม่ใช่โหมดดูห้องคนอื่น — ห้ามโหลดทุกห้องในระบบมาทับข้อมูลห้องตัวเอง */
-  if(!clsPubActive()){
-    if(cls.roBackup){ cls.students=cls.roBackup.students; cls.stats=cls.roBackup.stats; cls.counts=cls.roBackup.counts; cls.roBackup=null; }
-    cls.roRooms=null; cls.roMore=0; cls.statsReady=true; clsRender(); return;
-  }
-  var m=clsPubMatch();
-  if(!m.length){ cls.roRooms=null; cls.students=[]; cls.stats={}; cls.counts={}; cls.statsReady=true; clsRender(); return; }
-  var ids=m.map(function(r){ return r.room_id; }).sort();
-  var key=ids.join(',');
-  if(cls.roRooms===key && !force){ clsRender(); return; }
-  if(!cls.roBackup) cls.roBackup={ students:cls.students, stats:cls.stats, counts:cls.counts };
-  cls.roRooms=key; cls.roErr=''; cls.statsReady=false;
-  cls.students=[]; cls.stats={}; cls.counts={}; clsRender();
-  var MAXR=12; /* กันโหลดหนักเกินไปเมื่อกรองกว้างมาก */
-  var use=ids.slice(0,MAXR);
-  cls.roMore=(ids.length>use.length)?(ids.length-use.length):0;
-  sbEnsure().then(function(){
-    return Promise.all(use.map(function(rid){
-      return Promise.all([
-        sbFetch('/rest/v1/rpc/rpc_students_public',{method:'POST',body:JSON.stringify({p_room:rid})}),
-        sbFetch('/rest/v1/rpc/rpc_events_public',{method:'POST',body:JSON.stringify({p_room:rid})})
-      ]).then(function(rr){ return { rid:rid, studs:rr[0]||[], evs:rr[1]||[] }; });
-    }));
-  }).then(function(all){
-    var studs=[], stats={};
-    all.forEach(function(one){
-      one.studs.forEach(function(x){
-        studs.push({ id:x.id, classroom_id:one.rid, student_number:x.student_number,
-          first_name:x.player_name, last_name:'', character_name:x.player_name,
-          collected_score:x.collected, boss_score:x.boss, group_ref:x.group_ref||null, _masked:true });
-      });
-      cls.counts[one.rid]=one.studs.length;
-      _clsPubEventsToStats(one.evs, stats);
-    });
-    cls.students=studs;
-    Object.keys(stats).forEach(function(id){
-      var st=stats[id];
-      try{ st.v2=CV2.compute(st.ev); }catch(e2){ st.v2=null; }
-      try{ st.c6=CORE6ENG.compute(st.ev,st.v2,st); }catch(e2){ st.c6=null; }
-      delete st.ev;
-    });
-    cls.stats=stats; cls.statsReady=true; clsRender();
-  }).catch(function(e){
-    var mm=String((e&&e.message)||'');
-    cls.roErr=/schema cache|Could not find the function|does not exist|404|PGRST202/i.test(mm)
-      ? 'ฐานข้อมูลยังไม่มีส่วนที่หน้าสาธารณะใช้ — แจ้งผู้ดูแลระบบ'
-      : mm;
-    cls.statsReady=true; clsRender();
-  });
-}
-function clsPublicRoomId(){ return String(cls.sumFilter||'').slice(9); }
-function clsPublicRoomName(){
-  var id=clsPublicRoomId(), r=(cls.pubRooms||[]).filter(function(x){ return x.room_id===id; })[0];
-  return r?(r.school_name+' · '+r.room_name):'ห้องเรียนของครูท่านอื่น';
-}
-function clsPublicScope(){
-  var f=String(cls.sumFilter||'');
-  if(f.indexOf('__school__')===0) return {scope:'school', value:f.slice(10)};
-  if(f.indexOf('__grade__')===0)  return {scope:'grade',  value:f.slice(9)};
-  return {scope:'all', value:null};
-}
-var clsPub={ loading:false, key:'', rows:null, err:'' };
-
-/* [V.7.73 ตามที่ครูสั่ง] โหลดห้องเรียนของครูท่านอื่นมาแสดงสรุป "เหมือนดูห้องตัวเอง"
-   - นักเรียนมาจาก rpc_students_public (ไม่มี first_name/last_name)  → ใช้ชื่อในเกมเป็นชื่อแสดง
-   - ข้อมูลการเล่นมาจาก rpc_events_public (ตัด _group / คำตอบเขียน / คอมเมนต์ครู ออกที่ฝั่งฐานข้อมูลแล้ว)
-   - แปลงให้อยู่ในรูปเดียวกับที่ clsLoadStats สร้าง แล้วปล่อยให้ CV2 + CORE6ENG คิดต่อตามปกติ
-   → กราฟ ตาราง ระดับสมรรถนะ ทุกอย่างเหมือนห้องตัวเองหมด ต่างแค่ไม่มีชื่อจริงและแก้ไขไม่ได้ */
-/* [V.7.77] แปลง event ที่ได้จาก RPC (raw ทั้งก้อน) ให้เป็นรูปเดียวกับที่ตัวคิดคะแนนใช้
-   แยกออกมาเป็นฟังก์ชันกลาง เพราะตอนนี้ใช้ทั้งกรณีดูห้องเดียวและกรณีรวมหลายห้องตามตัวกรอง */
-function _clsPubEventsToStats(evs, stats){
-  function S(id){ return stats[id]||(stats[id]={pb:{},boss:0,bossN:0,cap:0,plays:0,last:0,ev:{q:[],p:[],c:[],k:[],b:[],pr:[],kru:[]}}); }
-  (evs||[]).forEach(function(e){
-      var raw=e.raw||{}, st=S(e.student_id), t=Date.parse(e.created_at)||0;
-      if(t>st.last) st.last=t;
-      var att=(raw.attemptNo!=null&&raw.attemptNo!=='')?raw.attemptNo:raw.AttemptNo;
-      if(e.kind==='question'){
-        var cr=(raw.creditWeight!=null&&raw.creditWeight!==''&&!isNaN(Number(raw.creditWeight)))?Number(raw.creditWeight)
-              :(e.correct?((raw.assistedBy&&String(raw.assistedBy).trim())?0.5:1):0);
-        st.ev.q.push({sid:e.stage_id,qid:e.question_id,ok:e.correct,cr:cr,att:att,sess:raw.sessionId,t:t});
-        return;
-      }
-      st.plays++;
-      var sc=Number(e.score)||0;
-      if(e.kind==='progress'){ var k=String(e.stage_id||''); var cap=(k==='8')?30:10; if(sc>cap) sc=cap;
-        if(!(k in st.pb)||sc>st.pb[k]) st.pb[k]=sc;
-        /* [V.7.99.73] ทางนี้ได้ `raw` มาทั้งก้อน จึงอ่าน teamStat ตรง ๆ ได้
-           ⚠️ `rpc_events_public` ตัด `_group` ทิ้งที่ฝั่งฐาน — ถ้าตัด teamStat ด้วยจะได้ null
-              ซึ่งถูกต้องแล้ว (แปลว่า "มองไม่เห็น" ไม่ใช่ "ไม่มี") และไม่ทำให้หน้าจอล้ม */
-        st.ev.p.push({sid:e.stage_id,sc:sc,cmp:raw.completed,att:att,t:t,
-          ts:(raw.teamStat&&raw.teamStat.v!=null)?(Number(raw.teamStat.v)||1):null,
-          tsn:(raw.teamStat&&raw.teamStat.n!=null)?(Number(raw.teamStat.n)||null):null,
-          tsper:(raw.teamStat&&raw.teamStat.per&&raw.teamStat.per.length)?raw.teamStat.per:null,
-          tsok:(raw.teamStat&&raw.teamStat.okAfterWrong!=null)?Number(raw.teamStat.okAfterWrong):null,
-          tsws:(raw.teamStat&&raw.teamStat.wrongSubmits!=null)?Number(raw.teamStat.wrongSubmits):null,
-          /* `in` ไม่ใช่ `!=null` — ต้องรู้ว่า "มีช่องไหม" ไม่ใช่ "ค่าว่างไหม" */
-          tsfx:(raw.teamStat&&('fixAfterPeerWrong' in raw.teamStat))?Number(raw.teamStat.fixAfterPeerWrong):null,
-          tsup:(raw.teamStat&&('undoPeerCorrect' in raw.teamStat))?Number(raw.teamStat.undoPeerCorrect):null,
-          tsidle:(raw.teamStat&&('idleGaps20s' in raw.teamStat))?Number(raw.teamStat.idleGaps20s):null,
-          tspl:(raw.teamStat&&('placed' in raw.teamStat))?Number(raw.teamStat.placed):null}); }
-      else if(e.kind==='boss'){ if(sc>30) sc=30; st.ev.b.push({sc:sc,att:att,t:t}); }
-      else if(e.kind==='capstone'){ if(sc>st.cap) st.cap=sc;
-        st.ev.c.push({c24:(raw.rawTotal24!=null&&raw.rawTotal24!=='')?raw.rawTotal24:sc,att:att,fst:raw.isFirstAttempt,cmp:raw.completed,t:t,
-          PD:raw.problemDecomposition,EE:raw.evidenceEvaluation,ST:raw.systemsThinking,SD:raw.solutionDesign,CD:raw.creativeDevelopment,PA:raw.planAdaptation,
-          tw1:raw.teacherScore1,tw2:raw.teacherScore2,tw3:raw.teacherScore3,trv:raw.teacherReviewedAt,
-          cw1:raw.commScore1,cw2:raw.commScore2,cw3:raw.commScore3,ai1:raw.aiScore1,ai2:raw.aiScore2,ai3:raw.aiScore3}); }
-      else if(e.kind==='peer'){ st.plays--;
-        var pk=String(raw.peerBy||'?'), oldPr=null;
-        st.ev.pr.forEach(function(x){ if(x.by===pk) oldPr=x; });
-        if(oldPr){ if(t>=oldPr.t){ oldPr.p1=raw.peerTeam; oldPr.p2=raw.peerRole; oldPr.p3=raw.peerListen; oldPr.p4=raw.peerHT; oldPr.p5=raw.peerSM; oldPr.p6=raw.peerCM; oldPr.p7=raw.peerCZ; oldPr.p8=raw.peerNS; oldPr.t=t; } }
-        else st.ev.pr.push({by:pk,p1:raw.peerTeam,p2:raw.peerRole,p3:raw.peerListen,p4:raw.peerHT,p5:raw.peerSM,p6:raw.peerCM,p7:raw.peerCZ,p8:raw.peerNS,t:t}); }
-      else if(e.kind==='pilok'){ st.ev.k.push({w5:(raw.pilokWeighted5!=null&&raw.pilokWeighted5!=='')?raw.pilokWeighted5:((raw.PilokWeighted5!=null&&raw.PilokWeighted5!=='')?raw.PilokWeighted5:(sc>0?sc:null)),
-        att:att,grid:raw.gridJSON,en:raw.energySpent,dc:raw.actualDigCount,t:t}); }
-    });
-  return stats;
-}
-function clsLoadPublicRoom(force){
-  var rid=clsPublicRoomId();
-  if(!rid) return;
-  if(cls.roRoom===rid && !force){ clsRender(); return; }
-  if(!cls.roBackup) cls.roBackup={ students:cls.students, stats:cls.stats, counts:cls.counts };
-  cls.roRoom=rid; cls.roErr=''; cls.statsReady=false;
-  cls.students=[]; cls.stats={}; clsRender();
-  sbEnsure().then(function(){
-    return Promise.all([
-      sbFetch('/rest/v1/rpc/rpc_students_public',{method:'POST',body:JSON.stringify({p_room:rid})}),
-      sbFetch('/rest/v1/rpc/rpc_events_public',{method:'POST',body:JSON.stringify({p_room:rid})})
-    ]);
-  }).then(function(rr){
-    var studs=rr[0]||[], evs=rr[1]||[];
-    cls.students=studs.map(function(x){
-      return { id:x.id, classroom_id:rid, student_number:x.student_number,
-               first_name:x.player_name, last_name:'', character_name:x.player_name,
-               collected_score:x.collected, boss_score:x.boss, group_ref:x.group_ref||null, _masked:true };
-    });
-    cls.counts={}; cls.counts[rid]=cls.students.length;
-    /* แปลง event ให้เป็นรูปเดียวกับที่ตัวคิดคะแนนใช้ (ปกติ PostgREST ทำ alias ให้ แต่ RPC คืน raw มาทั้งก้อน) */
-    var stats=_clsPubEventsToStats(evs, {});
-    /* คำนวณสมรรถนะด้วยเครื่องคิดชุดเดียวกับห้องตัวเอง */
-    Object.keys(stats).forEach(function(id){
-      var st=stats[id];
-      try{ st.v2=CV2.compute(st.ev); }catch(e2){ st.v2=null; }
-      try{ st.c6=CORE6ENG.compute(st.ev,st.v2,st); }catch(e2){ st.c6=null; }
-      delete st.ev;
-    });
-    cls.stats=stats; cls.statsReady=true; clsRender();
-  }).catch(function(e){
-    var m=String((e&&e.message)||'');
-    cls.roErr=/schema cache|Could not find the function|does not exist|404|PGRST202/i.test(m)
-      ? 'ฐานข้อมูลยังไม่มีส่วนที่หน้าห้องนี้ใช้ — แจ้งผู้ดูแลระบบ'
-      : m;
-    cls.statsReady=true; clsRender();
-  });
-}
-function clsLoadPublicScores(force){
-  var sc=clsPublicScope(), key=sc.scope+'|'+(sc.value||'');
-  if(clsPub.loading) return;
-  if(clsPub.key===key && clsPub.rows && !force) return;
-  clsPub.loading=true; clsPub.err=''; clsPub.key=key;
-  sbEnsure().then(function(){ return sbFetch('/rest/v1/rpc/rpc_scores_public',{method:'POST',body:JSON.stringify({p_scope:sc.scope,p_value:sc.value})}); })
-    .then(function(rows){ clsPub.rows=rows||[]; })
-    .catch(function(e){
-      clsPub.rows=[];
-      var m=String((e&&e.message)||'');
-      clsPub.err=/schema cache|Could not find the function|does not exist|404|PGRST202/i.test(m)
-        ? 'ฐานข้อมูลยังไม่มีส่วนที่หน้าสาธารณะใช้ — แจ้งผู้ดูแลระบบ'
-        : m;
-    })
-    .then(function(){ clsPub.loading=false;
-      /* เก็บรายชื่อโรงเรียน/ชั้นไว้ทำตัวเลือกในกล่องกรอง (เอาจากผลของขอบเขต "ทุกโรงเรียน") */
-      if(clsPub.rows && clsPublicScope().scope==='all'){
-        var sSet={}, gSet={};
-        clsPub.rows.forEach(function(r){ if(r.school_name) sSet[r.school_name]=1; if(r.grade) gSet[r.grade]=1; });
-        cls.pubSchools=Object.keys(sSet).sort(); cls.pubGrades=Object.keys(gSet).sort();
-      }
-      clsRender();
-    });
-}
-function clsPublicScoresHtml(){
-  var sc=clsPublicScope();
-  var title = sc.scope==='school' ? ('🏫 โรงเรียน '+esc(sc.value))
-            : sc.scope==='grade'  ? ('📚 ชั้น '+esc(sc.value)+' (ทุกโรงเรียน)')
-            : '🌏 ทุกโรงเรียน';
-  if(clsPub.loading||(!clsPub.rows&&!clsPub.err))
-    return '<div class="card" style="margin-top:9px;padding:11px 14px"><span class="loading" style="border-color:#2563eb;border-top-color:transparent;width:13px;height:13px"></span> กำลังโหลดคะแนน '+title+'...</div>';
-  if(clsPub.err) return '<div class="card" style="margin-top:9px"><div class="err" style="display:block">'+esc(clsPub.err)+'</div></div>';
-  var rows=clsPub.rows||[];
-  if(!rows.length) return '<div class="card" style="margin-top:9px;padding:11px 14px"><span class="muted">ยังไม่มีข้อมูลผู้เรียนในขอบเขตนี้</span></div>';
-  var mine=rows.filter(function(r){ return r.is_mine; }).length;
-  var body=rows.slice(0,400).map(function(r,i){
-    var a1=clsAchLevel(r.collected, CLS_MAX_COLLECTED), a2=clsAchLevel(r.boss, CLS_MAX_BOSS);   /* [V.7.99.62] */
-    var pill=function(a,v){ if(!a) return '<span class="muted">–</span>';
-      var c=achClr(a.lv);   /* [V.7.99.69 · มติ ค1] โทนทอง/ส้มของผลสัมฤทธิ์ ไม่ใช่จานสีสมรรถนะ */
-      return '<b style="display:inline-block;background:'+c+';color:#fff;border-radius:7px;padding:1px 7px;font-size:12px">'+(Math.round(Number(v)*10)/10)+'</b>'+
-        '<div style="font-size:10px;color:'+c+';font-weight:700">'+a.pct+'%</div>'; };
-    return '<tr'+(r.is_mine?' style="background:#f0fdf4"':(i%2?' style="background:#fbfdff"':''))+'>'+
-      '<td style="text-align:center">'+(i+1)+'</td>'+
-      '<td>'+esc(r.school_name||'')+'</td>'+
-      '<td><b>'+esc(r.room_name||'')+'</b>'+(r.academic_year?' <span class="muted" style="font-size:11px">ปี '+esc(r.academic_year)+'</span>':'')+
-        (r.is_mine?' <span style="font-size:10.5px;background:#dcfce7;color:#166534;border-radius:999px;padding:1px 7px;font-weight:700">ห้องของฉัน</span>':'')+'</td>'+
-      '<td>🎮 '+esc(r.player_name||'')+'</td>'+
-      '<td style="text-align:center">'+pill(a1,r.collected)+'</td>'+
-      '<td style="text-align:center">'+pill(a2,r.boss)+'</td></tr>';
-  }).join('');
-  return '<div class="card" style="margin-top:9px">'+
-    '<div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:7px">'+
-      '<b style="font-size:14px">'+title+'</b>'+
-      '<span class="cls-chip" style="background:#e0e7ff;color:#3730a3">นักเรียน '+rows.length+' คน</span>'+
-      (mine?'<span class="cls-chip" style="background:#dcfce7;color:#166534">ห้องของฉัน '+mine+' คน</span>':'')+
-      '<span class="cls-chip" style="background:#fef3c7;color:#92400e">🔒 ดูอย่างเดียว · ปิดชื่อ-นามสกุลจริง</span>'+
-    '</div>'+
-    '<div class="muted" style="font-size:12px;margin-bottom:7px">เพื่อความเป็นส่วนตัวของนักเรียนห้องอื่น ระบบแสดงเฉพาะ<b>ชื่อในเกม</b> ไม่แสดงชื่อ-นามสกุลจริง · '+
-      'ต้องการดูรายละเอียดรายคนและแก้ไขข้อมูล ให้เลือกห้องของตัวเองจากกล่องด้านบน</div>'+
-    '<div style="overflow-x:auto"><table class="cls-tbl"><thead><tr>'+
-      '<th style="width:44px;text-align:center">อันดับ</th><th>โรงเรียน</th><th>ห้อง</th><th>ชื่อผู้เล่น</th>'+
-      '<th style="text-align:center">เก็บ/'+CLS_MAX_COLLECTED+'</th><th style="text-align:center">สอบ/'+CLS_MAX_BOSS+'</th>'+
-    '</tr></thead><tbody>'+body+'</tbody></table></div>'+
-    (rows.length>400?'<div class="muted" style="font-size:11.5px;margin-top:6px">แสดง 400 อันดับแรกจาก '+rows.length+' คน</div>':'')+
-  '</div>';
-}
+/* [V.7.99.104 · 104-3 · 6-ข · ใบงานขั้น 1 §๓ ข้อ 3 · เกณฑ์ ห-6 ของ [AUDIT] 1 ธ.ค. · มติครู ⑦] ถอดโหมด "ดูห้องครูท่านอื่นแบบรายคน" ทั้งก้อน:
+   clsPubSetField · clsPubClear · clsPubSelectHtml · clsPubFilterHtml (ตัวกรอง 🔎) · clsLoadPublicRooms · clsLoadPublicRoom (โหลดรายคนของห้องครูท่านอื่น)
+   · _clsPubEventsToStats · clsPublicRoomId · clsPublicRoomName · clsPublicScope · clsLoadPublicScores · clsPublicScoresHtml (ตารางคะแนนปิดชื่อ)
+   หน้านี้ไม่เรียกคำสั่งรายคนของห้องครูท่านอื่นอีก (คะแนน · รายชื่อ · ผลการเล่น · รายการห้อง) — ห้องอื่นเหลือตัวเลขรวมรายห้องในตาราง 🌏 ข้างล่าง
+   ตัวช่วยที่ด่านกันของท่อส่งยังอ้างถึง (clsIsPublicScope · clsIsPublicRoom · clsPubSel · clsPubActive) คงไว้ตามเดิม */
 /* [ตามคำขอครู V.7.66 ข้อ 11] ภาพรวมทุกโรงเรียน — ดึงเป็นยอดรวมรายห้อง (ไม่มีชื่อนักเรียนของห้องคนอื่น)
    ครูดูเปรียบเทียบได้ แต่ "แก้ไขข้อมูลของห้องที่ไม่ใช่ของตัวเองไม่ได้" (นโยบายฐานข้อมูลบังคับอยู่แล้วทุกจุด) */
 var clsAll={ loading:false, rows:null, err:'' };
@@ -5599,11 +5404,17 @@ function clsLoadAllSchools(force){
   if(clsAll.loading||(clsAll.rows&&!force)) return;
   clsAll.loading=true; clsAll.err='';
   sbEnsure().then(function(){ return sbFetch('/rest/v1/rpc/rpc_all_schools_summary',{method:'POST',body:'{}'}); })
-    .then(function(rows){ clsAll.rows=rows||[]; }).catch(function(e){ clsAll.err=String(e&&e.message||''); })
+    .then(function(rows){ clsAll.rows=rows||[]; }).catch(function(e){
+      /* [V.7.99.104 · 104-4 · `P-CODE-28` ส่วนเกม · ใบงานขั้น 1 §๓ ข้อ 4] เดิมเก็บข้อความดิบของฐานไว้ขึ้นจอครู — บอกเป็นคำที่ครูทำต่อได้แทน */
+      var m=String((e&&e.message)||''), c=String((e&&e.code)||''), s=Number(e&&e.status)||0;
+      clsAll.err=(c==='PGRST202'||s===404||/not find the function|schema cache/i.test(m)) ? 'ฐานข้อมูลยังไม่มีส่วนภาพรวมทุกโรงเรียน — แจ้งผู้ดูแลระบบ'
+        : (s===401||s===403||c==='42501') ? 'ต้องเข้าสู่ระบบก่อนจึงจะดูได้ — กดปุ่มเข้าสู่ระบบที่แถบบน แล้วเลือก 🌏 ทุกโรงเรียน อีกครั้ง'
+        : GP1_ERR.say(e,'โหลดข้อมูลไม่สำเร็จ — ลองเลือก 🌏 ทุกโรงเรียน ใหม่อีกครั้ง');
+    })
     .then(function(){ clsAll.loading=false; if(cls.sumFilter==='__all__') clsRender(); });
 }
 function clsAllSchoolsHtml(){
-  if(clsAll.err) return '<div class="card" style="margin-top:8px"><div class="err" style="display:block">ดูภาพรวมทุกโรงเรียนไม่สำเร็จ: '+esc(clsAll.err)+' — ถ้าขึ้นว่าไม่พบฟังก์ชัน แจ้งผู้ดูแลระบบ (ภาพรวมทุกโรงเรียน)</div></div>';
+  if(clsAll.err) return '<div class="card" style="margin-top:8px"><div class="err" style="display:block">ดูภาพรวมทุกโรงเรียนไม่สำเร็จ: '+esc(clsAll.err)+'</div></div>';   /* [V.7.99.104 · 104-4] clsAll.err เป็นคำที่ครูอ่านเข้าใจแล้ว (ดู clsLoadAllSchools) */
   if(!clsAll.rows) return '<div class="muted" style="margin-top:8px;font-size:12.5px"><span class="loading" style="border-color:#2563eb;border-top-color:transparent;width:12px;height:12px"></span> กำลังโหลดภาพรวมทุกโรงเรียน...</div>';
   if(!clsAll.rows.length) return '<div class="muted" style="margin-top:8px;font-size:12.5px">ยังไม่มีข้อมูลห้องเรียนในระบบ</div>';
   var bySchool={};
@@ -6378,8 +6189,7 @@ function clsSummaryHtml(){
   /* [ตามคำขอครู] ตัวกรองสรุปรวม: ทุกห้อง หรือเจาะรายห้อง */
   var students=cls.students||[], nRooms=cls.rooms.length;
   if(cls.sumFilter&&cls.sumFilter!=='__all__'){ students=students.filter(function(x){ return x.classroom_id===cls.sumFilter; }); nRooms=1; }
-  /* [V.7.77] กำลังดูห้องของครูท่านอื่นตามตัวกรอง → จำนวนห้องคิดจากห้องที่ตรงตัวกรอง */
-  if(typeof clsPubActive==='function' && clsPubActive()) nRooms=Object.keys(cls.counts||{}).length||clsPubMatch().length;
+  /* [V.7.99.104 · 104-3] ถอดการนับห้องของครูท่านอื่นตามตัวกรอง (โหมดนั้นถอดแล้ว) */
   /* [เอกสาร 48] ยอดรวมและค่าเฉลี่ยของห้อง = ภาพของ "ห้องตอนนี้" ⇒ ไม่นับคนที่ครูปิดการใช้งาน
      (คนที่ย้ายออกไปแล้วไม่ควรถ่วงค่าเฉลี่ยของเพื่อนที่ยังเรียนอยู่) — ตรงกับที่เว็บกลางคิด เลขสองหน้าจึงตรงกัน
      ข้อมูลรายคนยังแสดงครบในตารางด้านล่าง พร้อมป้าย "ปิดใช้งาน" */
@@ -6465,30 +6275,14 @@ function clsSummaryHtml(){
           '<option value=""'+(cls.sumFilter?'':' selected')+'>ทุกห้องของฉัน ('+cls.rooms.length+')</option>'+
           cls.rooms.map(function(r2){ return '<option value="'+esc(r2.id)+'"'+(cls.sumFilter===r2.id?' selected':'')+'>'+esc(r2.name)+'</option>'; }).join('')+
         '</optgroup>'+
-        '<optgroup label="ดูอย่างเดียว · ปิดชื่อจริงของนักเรียนห้องอื่น">'+
+        '<optgroup label="ภาพรวมทุกโรงเรียน (ตัวเลขรวมรายห้อง · ไม่มีรายชื่อนักเรียน)">'+
           '<option value="__all__"'+(cls.sumFilter==='__all__'?' selected':'')+'>🌏 ทุกโรงเรียน</option>'+
-          (cls.pubSchools||[]).map(function(nm){ var v='__school__'+nm;
-            return '<option value="'+esc(v)+'"'+(cls.sumFilter===v?' selected':'')+'>🏫 โรงเรียน '+esc(nm)+'</option>'; }).join('')+
-          (cls.pubGrades||[]).map(function(g){ var v='__grade__'+g;
-            return '<option value="'+esc(v)+'"'+(cls.sumFilter===v?' selected':'')+'>📚 ชั้น '+esc(g)+' (ทุกโรงเรียน)</option>'; }).join('')+
         '</optgroup>'+
       '</select>'+
     '</div>'+
-    clsPubFilterHtml()+ /* [V.7.77 ข้อ 3] ตัวกรองแยก โรงเรียน · ระดับชั้น · ห้องที่ · ปีการศึกษา */
+    /* [V.7.99.104 · 104-3 · 6-ข · เกณฑ์ ห-6] ถอดตัวเลือกรายโรงเรียน/รายชั้น · ตัวกรอง 🔎 · ตารางคะแนนปิดชื่อ · กล่อง "กำลังดูห้องเรียนของครูท่านอื่น"
+       ห้องอื่นเหลือตารางตัวเลขรวมรายห้องอย่างเดียว */
     (cls.sumFilter==='__all__'?clsAllSchoolsHtml():'')+
-    /* [V.7.72 ข้อ 7] ตารางคะแนนแบบปิดชื่อ สำหรับขอบเขตที่ไม่ใช่ห้องของตัวเอง */
-    (clsIsPublicScope()?clsPublicScoresHtml():'')+
-    /* [V.7.73] กำลังดูห้องของครูท่านอื่น — บอกให้ชัดว่าเป็นโหมดดูอย่างเดียวและชื่อถูกปิดไว้ */
-    /* [V.7.77 ข้อ 2] ห้องของครูท่านอื่น — แสดงตารางคะแนนรายห้องครบเหมือนห้องตัวเอง (ปิดเฉพาะชื่อ-นามสกุลจริง) */
-    (clsPubActive()?('<div style="margin-top:9px;background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:8px 13px;font-size:12.5px;color:#9a3412">'+
-      '🔒 <b>กำลังดูห้องเรียนของครูท่านอื่น</b> — สรุปผลครบเหมือนห้องของตัวเอง (ผลสัมฤทธิ์ · สมรรถนะหลัก 6 ด้าน · สรุปรวม) แต่<b>ไม่แสดงชื่อ-นามสกุลจริง</b> (ใช้ชื่อในเกมแทน) และแก้ไขข้อมูลไม่ได้'+
-      (cls.roMore?('<div style="margin-top:4px">แสดงได้สูงสุด 12 ห้องต่อครั้ง — ยังเหลืออีก '+cls.roMore+' ห้องที่ตรงตัวกรอง กรุณากรองให้แคบลง</div>'):'')+
-      (cls.roErr?('<div style="color:#b91c1c;margin-top:4px">'+esc(cls.roErr)+'</div>'):'')+'</div>'+
-      clsPubMatch().filter(function(r4){ return (cls.counts||{})[r4.room_id]!=null; }).map(function(r4){
-        return '<div style="margin-top:10px"><b style="font-size:13.5px">🚪 '+esc(r4.room_name)+'</b> '+
-          '<span class="muted" style="font-size:12px">· '+esc(r4.school_name)+(r4.academic_year?(' · ปีการศึกษา '+esc(r4.academic_year)):'')+' · '+((cls.counts||{})[r4.room_id]||0)+' คน</span>'+
-          clsScoresHtml({id:r4.room_id, name:r4.room_name})+'</div>';
-      }).join('')):'')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:7px">'+
       grp('👨‍🏫','ข้อมูลทั่วไป',
         mini(nRooms,'ห้องเรียน','#fff')+mini(n,'นักเรียน'+(nOff?' (ปิด '+nOff+')':''),'#fff')+mini(played,'มีข้อมูลเล่น','#fff'),
@@ -6765,7 +6559,7 @@ function clsScoresHtml(r){
     det+=clsCore6Detail(t); /* [V.7.69 ข้อ 8] สมรรถนะหลัก 6 ด้านรายคน */
     /* [ข้อ 7] แก้ไขข้อมูลนักเรียนได้จากหน้าคะแนนโดยตรง — [V.7.73] ห้องของครูท่านอื่น = ดูอย่างเดียว ไม่โชว์ปุ่มจัดการ */
     det+='</div>'; /* ปิดกล่องภาพรวม */
-    if(s._masked){ det+='<div class="muted" style="margin-top:8px;font-size:11.5px">🔒 ห้องของครูท่านอื่น — ดูได้อย่างเดียว แก้ไขหรือลบข้อมูลไม่ได้ และไม่แสดงชื่อ-นามสกุลจริง</div></td></tr>'; return main+det; }
+    /* [V.7.99.104 · 104-3] ถอดบรรทัด "ห้องของครูท่านอื่น — ดูได้อย่างเดียว" (ไม่มีแถวปิดชื่อเหลือในหน้านี้แล้ว) */
     det+='<div style="margin-top:10px;padding-top:8px;border-top:2px solid #e2e8f0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
       '<span style="font-size:11px;font-weight:800;color:#64748b">⚙️ จัดการข้อมูลนักเรียน</span>'+
       '<button class="btn-ghost" style="padding:4px 12px;font-size:12px;color:#1d4ed8" onclick="clsEditStudent(\''+esc(s.id)+'\')">✏️ แก้ไขข้อมูลนักเรียน</button>'+
@@ -7232,21 +7026,28 @@ function clsEditStudent(id){
 }
 /* [แก้ตามครู V.7.64] ปุ่มล้างข้อมูล → ปุ่มลบนักเรียนทั้งคน (รายชื่อ+คะแนน+ประวัติ+เซฟ ลบถาวร ยืนยัน 2 ชั้น)
    ต้องรัน SQL แพตช์ (นโยบายให้ครูลบข้อมูลในห้องตัวเอง) ก่อนจึงใช้ได้ */
+/* [V.7.99.104 · 104-2 · `P-KAN1-32` · ใบงานขั้น 1 §๓ ข้อ 2 · เกณฑ์ ห-4 ของ [AUDIT] 1 ธ.ค. · มติครู ① · คำครูในแชต [Kan] 2 ธ.ค. "ปุ่มลบในตารางยืนยัน 2 ครั้ง (แนะนำ)"]
+   ปุ่มลบนักเรียน 2 ปุ่ม + ปุ่มลบห้อง ลบผ่านคำสั่งของฐานที่เขียนบันทึกการลบเท่านั้น (rpc_delete_student · rpc_delete_classroom — ชุดเดียวกับที่เว็บกลางใช้)
+   ⛔ หน้านี้ไม่ยิงคำขอลบตรงไปที่ตารางอีก (เดิมลบ 5 ตารางทีละคำขอ และไม่มีบันทึกว่าใครลบ)
+   ข้อความยืนยันชุดเดียวกันทุกปุ่ม: บอกว่าผลการเล่นหายถาวร + แนะนำเก็บสำเนาก่อน */
+var CLS_DEL_NOTE='\n\n⚠️ ผลการเล่นทั้งหมดของนักเรียน (ทั้งภาค 1 และภาค 2) จะหายถาวร กู้คืนไม่ได้'+
+  '\n💾 ก่อนลบ แนะนำให้กด "⬇ ส่งออกคะแนน (CSV)" เก็บไว้ก่อน หรือแจ้งผู้ดูแลระบบให้สำรองฐานข้อมูล';
+function clsDelWhy(e){
+  var m=String((e&&e.message)||''), c=String((e&&e.code)||''), s=Number(e&&e.status)||0;
+  if(c==='PGRST202'||s===404||/not find the function|schema cache/i.test(m)) return 'ฐานข้อมูลยังไม่มีคำสั่งลบที่มีบันทึก — ยังไม่ได้ลบอะไร แจ้งผู้ดูแลระบบ';
+  return GP1_ERR.say(e,'ฐานข้อมูลไม่ยอมให้ลบ — ยังไม่ได้ลบอะไร ลองเข้าสู่ระบบใหม่ หรือแจ้งผู้ดูแลระบบ');
+}
 function clsDeleteStudent(id,name){
-  if(!confirm('ลบนักเรียน "'+(name||'คนนี้')+'" ออกจากห้องถาวร?\n\n- รายชื่อ + คะแนน/ประวัติการเล่น/แบบประเมิน/เซฟเกม จะถูกลบทั้งหมด\n- ⚠️ ลบ \"ทั้งสองภาค\" — ข้อมูลของภาค 2 ของเด็กคนนี้จะหายไปด้วย (เป็นข้อมูลของนักเรียนคนเดียวกัน)\n- ถ้าแค่อยากให้เริ่มเล่นใหม่ ใช้ ✏️ แก้ไขข้อมูลแทน — การลบย้อนกลับไม่ได้')) return;
-  if(!confirm('ยืนยันอีกครั้ง: ลบ "'+(name||'')+'" ถาวร?')) return;
+  if(!confirm('ลบนักเรียน "'+(name||'คนนี้')+'" ออกจากห้องถาวร?\n\n- รายชื่อ + คะแนน/ประวัติการเล่น/แบบประเมิน/เซฟเกม จะถูกลบทั้งหมด\n- ⚠️ ลบ \"ทั้งสองภาค\" — ข้อมูลของภาค 2 ของเด็กคนนี้จะหายไปด้วย (เป็นข้อมูลของนักเรียนคนเดียวกัน)\n- ถ้าแค่อยากให้เริ่มเล่นใหม่ ใช้ ✏️ แก้ไขข้อมูลแทน — การลบย้อนกลับไม่ได้'+CLS_DEL_NOTE)) return;
+  if(!confirm('ยืนยันอีกครั้ง: ลบ "'+(name||'นักเรียนคนนี้')+'" ถาวร?\n\nผลการเล่นของนักเรียนคนนี้จะหายถาวร กู้คืนไม่ได้')) return;
   sbEnsure()
-    .then(function(){ return sbFetch('/rest/v1/events?student_id=eq.'+id,{method:'DELETE'}); })
-    .then(function(){ return sbFetch('/rest/v1/surveys?student_id=eq.'+id,{method:'DELETE'}).catch(function(){}); })
-    .then(function(){ return sbFetch('/rest/v1/attempts?student_id=eq.'+id,{method:'DELETE'}).catch(function(){}); })
-    .then(function(){ return sbFetch('/rest/v1/competency_results?student_id=eq.'+id,{method:'DELETE'}).catch(function(){}); })
-    .then(function(){ return sbFetch('/rest/v1/students?id=eq.'+id,{method:'DELETE'}); })
-    /* RLS ที่ยังไม่ได้ติดตั้งจะ "ลบไม่ได้แต่ไม่ฟ้อง error" — ตรวจซ้ำว่าหายจริงไหม จะได้บอกครูตรง ๆ */
-    .then(function(){ return sbFetch('/rest/v1/students?id=eq.'+id+'&select=id&limit=1'); })
+    .then(function(){ return sbFetch('/rest/v1/rpc/rpc_delete_student',{method:'POST',body:JSON.stringify({p_student:id})}); })
+    /* คงจากเดิม: อ่านซ้ำว่าแถวหายจริง จะได้บอกครูตรง ๆ (อ่านซ้ำไม่ได้ = เชื่อผลของคำสั่งลบ ซึ่งตอบสำเร็จมาแล้ว) */
+    .then(function(){ return sbFetch('/rest/v1/students?id=eq.'+id+'&select=id&limit=1').catch(function(){ return null; }); })
     .then(function(left){
-      if(left&&left.length){ toast('⚠️ ลบไม่สำเร็จ — ฐานข้อมูลยังไม่ให้สิทธิ์ครูจัดการห้องตัวเอง แจ้งผู้ดูแลระบบ'); return; }
-      toast('ลบ "'+(name||'')+'" ออกจากห้องแล้ว'); return clsAfterAuth(); })
-    .catch(function(e){ toast('ลบไม่สำเร็จ: '+GP1_ERR.say(e)+' — ถ้าขึ้นเรื่องสิทธิ์ แจ้งผู้ดูแลระบบ'); });
+      if(left&&left.length){ toast('⚠️ ลบไม่สำเร็จ — นักเรียนยังอยู่ในฐานข้อมูล แจ้งผู้ดูแลระบบ'); return; }
+      toast('ลบ "'+(name||'นักเรียน')+'" ออกจากห้องแล้ว'); return clsAfterAuth(); })
+    .catch(function(e){ toast('ลบไม่สำเร็จ: '+clsDelWhy(e)); });
 }
 /* [ตามคำขอครู] แยกบัญชีกลุ่มเดิมเป็นรายคน — คัดลอกประวัติ/คะแนนเดิมให้สมาชิกทุกคน แล้วเลิกผูกกลุ่ม
    หลังแยก: ป้าย "👥 คู่กับ / ใช้คะแนนร่วมกลุ่ม" หายไป แต่ละคนถือคะแนน-ประวัติของตัวเอง เดินหน้าต่ออิสระ */
@@ -7319,13 +7120,14 @@ function clsSplitNamed(id){
 function clsDeleteRoom(id){
   var r=cls.rooms.filter(function(x){return x.id===id;})[0]; if(!r) return;
   var n=cls.counts[id]||0;
-  if(!confirm('ลบห้อง "'+r.name+'" ถาวร?\n\n- รายชื่อนักเรียน '+n+' คน และข้อมูลการเล่นทั้งหมดของห้องนี้จะถูกลบถาวร\n- ถ้าแค่อยากพักห้อง ใช้ "ปิดห้องชั่วคราว" แทน')) return;
+  if(!confirm('ลบห้อง "'+r.name+'" ถาวร?\n\n- รายชื่อนักเรียน '+n+' คน และข้อมูลการเล่นทั้งหมดของห้องนี้จะถูกลบถาวร\n- ถ้าแค่อยากพักห้อง ใช้ "ปิดห้องชั่วคราว" แทน'+CLS_DEL_NOTE)) return;
   var typed=prompt('พิมพ์โค้ดห้อง "'+r.join_key+'" เพื่อยืนยันการลบถาวร');
   if(typed==null) return;
   if(String(typed).trim().toUpperCase()!==String(r.join_key).toUpperCase()){ toast('โค้ดไม่ตรง — ยังไม่ลบ'); return; }
-  sbEnsure().then(function(){ return sbFetch('/rest/v1/classrooms?id=eq.'+id,{method:'DELETE'}); })
+  /* [V.7.99.104 · 104-2 · `P-KAN1-32`] ลบผ่านคำสั่งที่มีบันทึก (ลบนักเรียนในห้องทีละคนผ่านคำสั่งเดียวกับปุ่มลบนักเรียน) */
+  sbEnsure().then(function(){ return sbFetch('/rest/v1/rpc/rpc_delete_classroom',{method:'POST',body:JSON.stringify({p_classroom:id})}); })
   .then(function(){ toast('ลบห้อง '+r.name+' แล้ว'); return clsAfterAuth(); })
-  .catch(function(e){ toast('ลบห้องไม่สำเร็จ: '+GP1_ERR.say(e)); });
+  .catch(function(e){ toast('ลบห้องไม่สำเร็จ: '+clsDelWhy(e)); });
 }
 function clsAddStudent(){
   var err=$('cls-roster-err'); if(err)err.textContent='';
@@ -7356,10 +7158,11 @@ function clsBulkAdd(){
   .catch(function(e){ if(err)err.textContent='เพิ่มไม่สำเร็จ: '+GP1_ERR.say(e); });
 }
 function clsDelStudent(id){
-  if(!confirm('ลบนักเรียนคนนี้ออกจากห้อง?')) return;
-  sbEnsure().then(function(){ return sbFetch('/rest/v1/students?id=eq.'+id,{method:'DELETE'}); })
-  .then(function(){ return clsAfterAuth(); })
-  .catch(function(e){ toast('ลบไม่สำเร็จ: '+GP1_ERR.say(e)); });
+  /* [V.7.99.104 · 104-2 · `P-KAN1-32` · คำครู "ปุ่มลบในตารางยืนยัน 2 ครั้ง (แนะนำ)"] ปุ่ม "ลบ" ในตารางรายชื่อ ใช้ทางเดียวกับปุ่ม 🗑 ลบนักเรียนคนนี้:
+     ยืนยัน 2 ครั้ง · ข้อความชุดเดียวกัน · ลบผ่านคำสั่งที่มีบันทึก (เดิมยืนยันครั้งเดียว ไม่บอกว่าผลการเล่นหาย และยิงคำขอลบตรง) */
+  var st=(cls.students||[]).filter(function(x){ return x.id===id; })[0];
+  var nm=st?(((st.first_name||'')+' '+(st.last_name||'')).trim()):'';
+  return clsDeleteStudent(id, nm||(st&&st.student_number?('เลขที่ '+st.student_number):''));
 }
 function clsBumpCount(d){ if(cls.open){ cls.counts[cls.open]=Math.max(0,(cls.counts[cls.open]||0)+d); } }
 
@@ -7459,16 +7262,18 @@ function clsSaveFeatured(i){
   .catch(function(e){ if(st) st.textContent='❌ '+GP1_ERR.say(e)+' (ถ้าไม่พบฟังก์ชัน แจ้งผู้ดูแลระบบ)'; });
 }
 
+/* [V.7.99.104 · 104-3 · 6-ข] ปุ่ม "เปิดหน้าครูที่เว็บกลาง" ของป้าย gp1-move-banner — ลิงก์ /teacher.html (ทางในโดเมนเดียวกัน)
+   ขึ้นเฉพาะเมื่อหน้านี้เปิดจากเว็บ (http/https) · เปิดจากไฟล์ในเครื่องไม่มีเว็บกลางให้ไป จึงไม่แสดงปุ่ม (ข้อความป้ายยังอยู่) */
+(function(){ try{ var a=document.getElementById('gp1-move-link'); if(a&&/^https?:$/.test(location.protocol)) a.style.display='inline-block'; }catch(e){} })();
 /* ---- ข้อ 9: ปุ่มส่งออก CSV บนแถบบน — อยู่หน้าห้องเรียนให้ส่งออกคะแนนห้องเรียน (ระบบใหม่) ---- */
 (function(){
   var b=$('btn-export'); if(!b) return;
   var legacy=b.onclick;
   b.onclick=function(ev){
     var pc=$('page-cls');
-    if(pc&&!pc.classList.contains('hidden')) return clsExportCsv();
-    if(typeof legacy==='function') return legacy.call(b,ev);
-    if(typeof doExport==='function') return doExport();
-    toast('ส่งออกคะแนน: เปิดหน้า 🏫 ห้องเรียน แล้วกดอีกครั้ง');
+    /* [V.7.99.104 · 104-2 · R11 · ใบงานขั้น 1 §๓ ข้อ 2 · เกณฑ์ ห-7 ของ [AUDIT] 1 ธ.ค.] ปุ่มส่งออกใช้ตัวส่งออกของระบบห้องเรียนทุกหน้า
+       เดิมกดตอนอยู่หน้า 📐 จะตกไปตัวส่งออกของระบบเดิม (ถาม 2 ครั้งแล้วขอไฟล์จาก Apps Script เดิม) — ถอดทางนั้นแล้ว (legacy ไม่ถูกเรียกอีก) */
+    return clsExportCsv();
   };
 })();
 function clsExportCsv(){
@@ -7775,7 +7580,7 @@ function indRender(){
   var rows3=keys.map(function(k){
     var st=by[k], ev=[];
     if(st.A) ev.push('A · วิเคราะห์ระหว่างด่าน '+st.A+' ข้อ');
-    if(st.B) ev.push('B · ภารกิจ/มินิเกม น้ำหนัก '+st.w+'/'+W.B);
+    if(st.B) ev.push('B · ภารกิจ/มินิเกม');   /* [V.7.99.104 · 104-7 · มติครู 3 ธ.ค. 2569 "รวมเข้า .104 ก่อนส่ง (Recommended)" · เกณฑ์ ง-1 ง-2 ของ [AUDIT] 3 ธ.ค.] เดิมต่อท้ายด้วยตัวเลขน้ำหนักที่อ้างตัวแปรซึ่งไม่มีในฟังก์ชันนี้ ⇒ ตัววาดล้ม หน้า 📐 ค้างที่ "กำลังสรุป..." — ตัดท่อนนั้นออก (ไม่แสดงตัวเลขน้ำหนักตาม ADR-012 · ไม่เติมจำนวนภารกิจ เพราะเป็นถ้อยคำใหม่) */
     if(st.C) ev.push('C · ข้อวิเคราะห์ในด่านบอส '+st.C+' ข้อ');
     if(st.D) ev.push('D · เกณฑ์ผลงานกาญ 2050 '+st.D+' เกณฑ์');
     var comps=Object.keys(st.comps).sort().map(function(c){ return chip(c,st.comps[c]); }).join('')||'<span class="muted">—</span>';
